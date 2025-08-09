@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار سرعة الكتابة</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        background-color: #f0f2f5;
+        color: #333;
+        line-height: 1.6;
+        padding: 20px;
+    }
+    .container {
+        background-color: #ffffff;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        max-width: 800px;
+        width: 100%;
+        text-align: center;
+    }
+    h1 {
+        color: #1e3a8a;
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+    #text-container {
+        margin-bottom: 25px;
+        background-color: #e2e8f0;
+        padding: 20px;
+        border-radius: 8px;
+    }
+    #text-to-type {
+        font-size: 1.2rem;
+        color: #4a5568;
+        font-family: 'Courier New', Courier, monospace;
+        line-height: 1.8;
+    }
+    .button-group {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+    button {
+        background: #1e3a8a;
+        color: #fff;
+        padding: 12px 25px;
+        border: none;
+        cursor: pointer;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: 500;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+    button:hover {
+        background-color: #254d8a;
+        transform: translateY(-2px);
+    }
+    button:active {
+        background-color: #1a2c6d;
+        transform: translateY(0);
+    }
+    #typing-area {
+        margin-top: 20px;
+    }
+    #typed-text {
+        width: 100%;
+        padding: 15px;
+        font-size: 1.1rem;
+        border: 2px solid #cbd5e0;
+        border-radius: 8px;
+        resize: none;
+        box-sizing: border-box;
+        transition: border-color 0.3s;
+    }
+    #typed-text:focus {
+        border-color: #3b82f6;
+        outline: none;
+    }
+    #result {
+        margin-top: 30px;
+        background-color: #f7fafc;
+        padding: 20px;
+        border-radius: 8px;
+        border-left: 5px solid #10b981;
+    }
+    .result-message {
+        font-size: 1.2rem;
+        margin-top: 10px;
+        font-weight: 500;
+    }
+    .good-result {
+        color: #10b981;
+    }
+    .average-result {
+        color: #f59e0b;
+    }
+    .bad-result {
+        color: #ef4444;
+    }
+    p {
+        margin: 10px 0;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>اختبار سرعة الكتابة ⌨️</h1>
+    <div id="text-container">
+        <p>اكتب النص التالي بأسرع ما يمكنك:</p>
+        <p id="text-to-type">اضغط على "ابدأ الاختبار" لبدء التشغيل.</p>
+    </div>
+    
+    <div class="button-group">
+        <button onclick="startTyping()">ابدأ الاختبار</button>
+        <button onclick="reset()">إعادة تعيين</button>
+    </div>
+    
+    <div id="typing-area" style="display: none;">
+        <textarea id="typed-text" rows="6" placeholder="ابدأ الكتابة هنا..." disabled></textarea><br>
+        <button onclick="calculateSpeed()">احسب السرعة</button>
+    </div>
+    
+    <div id="result" style="display: none;">
+        <p>سرعة كتابتك هي: <span id="speed"></span> كلمة في الدقيقة.</p>
+        <p>دقتك هي: <span id="accuracy"></span>%</p>
+        <p class="result-message" id="message"></p>
+    </div>
+</div>
+
+<script>
+    let startTime;
+    let originalText;
+    let timer;
+
+    // Array of sample texts
+    const texts = [
+        "The quick brown fox jumps over the lazy dog.",
+        "Programming is fun and challenging. It requires patience and persistence.",
+        "Practice makes perfect. The more you practice, the better you become at it.",
+        "In the end, it's not the years in your life that count. It's the life in your years.",
+        "Success is not final, failure is not fatal: It is the courage to continue that counts.",
+        "The sun rises in the east and sets in the west, painting the sky with beautiful colors."
+    ];
+
+    function startTyping() {
+        let randomIndex = Math.floor(Math.random() * texts.length);
+        originalText = texts[randomIndex];
+        document.getElementById("text-to-type").textContent = originalText;
+        document.getElementById("typing-area").style.display = "block";
+        document.getElementById("result").style.display = "none";
+        
+        let typedTextarea = document.getElementById("typed-text");
+        typedTextarea.value = "";
+        typedTextarea.disabled = false;
+        typedTextarea.focus();
+
+        startTime = new Date().getTime();
+    }
+
+    function reset() {
+        document.getElementById("typing-area").style.display = "none";
+        document.getElementById("result").style.display = "none";
+        document.getElementById("typed-text").value = "";
+        document.getElementById("text-to-type").textContent = "اضغط على \"ابدأ الاختبار\" لبدء التشغيل.";
+        document.getElementById("typed-text").disabled = true;
+    }
+
+    function calculateSpeed() {
+        let endTime = new Date().getTime();
+        let typedText = document.getElementById("typed-text").value;
+        let elapsedTimeInSeconds = (endTime - startTime) / 1000;
+        
+        // Count words in original text
+        let originalWords = originalText.trim().split(/\s+/).filter(word => word.length > 0);
+        let typedWords = typedText.trim().split(/\s+/).filter(word => word.length > 0);
+        
+        let correctWords = 0;
+        for (let i = 0; i < typedWords.length; i++) {
+            if (i < originalWords.length && typedWords[i].toLowerCase() === originalWords[i].toLowerCase()) {
+                correctWords++;
+            }
+        }
+        
+        let accuracy = (correctWords / originalWords.length) * 100;
+        let wordsPerMinute = (typedWords.length / elapsedTimeInSeconds) * 60;
+        
+        // Adjust WPM calculation for accuracy
+        wordsPerMinute = (correctWords / elapsedTimeInSeconds) * 60;
+
+        displayResult(wordsPerMinute, accuracy);
+    }
+
+    function displayResult(speed, accuracy) {
+        document.getElementById("speed").textContent = speed.toFixed(2);
+        document.getElementById("accuracy").textContent = accuracy.toFixed(2);
+        document.getElementById("result").style.display = "block";
+        document.getElementById("typed-text").disabled = true;
+
+        let messageElement = document.getElementById("message");
+        let resultDiv = document.getElementById("result");
+        
+        if (accuracy > 90 && speed > 50) {
+            messageElement.textContent = "أداء ممتاز! 🚀 أنت كاتب سريع ودقيق.";
+            messageElement.className = "result-message good-result";
+            resultDiv.style.borderLeftColor = "#10b981";
+        } else if (accuracy > 80 && speed > 30) {
+            messageElement.textContent = "أداء جيد. يمكنك التحسين بالمزيد من الممارسة. 💪";
+            messageElement.className = "result-message average-result";
+            resultDiv.style.borderLeftColor = "#f59e0b";
+        } else {
+            messageElement.textContent = "يمكنك تحقيق أداء أفضل! استمر في المحاولة. 👍";
+            messageElement.className = "result-message bad-result";
+            resultDiv.style.borderLeftColor = "#ef4444";
+        }
+    }
+</script>
+
+</body>
+</html>
